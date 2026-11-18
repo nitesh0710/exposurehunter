@@ -59,7 +59,7 @@
 ## Known limitations
 - Browser inspection's DNS-rebinding protection is check-then-use (Chromium resolves DNS itself); hence
   it requires written owner authorization and is off by default.
-- Revenue-style business data (industry, country) is heuristic and marked with confidence.
+- Company details such as industry and country are inferred heuristically and carry a confidence score.
 - Secure deletion cannot erase PostgreSQL row versions until `VACUUM`; see SECURITY.md.
 - Legacy TLS 1.0/1.1 support may be reported as "untestable" when the local OpenSSL build cannot offer
   those protocols.

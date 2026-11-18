@@ -21,7 +21,9 @@ CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --
 FROM base AS worker
 # Headless Chromium for the optional browser_inspection method (owner-authorized scopes only).
 ARG INSTALL_BROWSER=true
-RUN if [ "$INSTALL_BROWSER" = "true" ]; then pip install -r requirements-browser.txt && \
+RUN if [ "$INSTALL_BROWSER" = "true" ]; then sed -i "s|http://deb.debian.org|https://deb.debian.org|g" /etc/apt/sources.list.d/debian.sources && \
+      apt-get update && apt-get install -y --no-install-recommends libatomic1 && \
+      pip install -r requirements-browser.txt && \
       PLAYWRIGHT_BROWSERS_PATH=/ms-playwright playwright install --with-deps chromium && chmod -R a+rx /ms-playwright; fi
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 COPY backend/ ./

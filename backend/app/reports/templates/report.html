@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ brand }} report – {{ org.name }}</title>
+<style>
+:root{--navy:#0b1220;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#0891b2}
+*{box-sizing:border-box}body{margin:0;font:14px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#f8fafc}
+header{background:var(--navy);color:#fff;padding:32px 24px}header .brand{color:#22d3ee;font-weight:700;letter-spacing:.04em}
+header h1{margin:8px 0 4px;font-size:28px}main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:16px 0}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
+th{background:#f1f5f9}.sev{display:inline-block;padding:1px 8px;border-radius:999px;color:#fff;font-size:12px;font-weight:600}
+.meta{color:var(--muted);font-size:12.5px}pre{background:#f1f5f9;padding:10px;border-radius:6px;white-space:pre-wrap;word-break:break-all;font-size:12px}
+.disclaimer{background:#fff7ed;border-color:#fed7aa}.finding{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+img{max-width:100%;border:1px solid var(--line);border-radius:6px}
+</style></head><body>
+<header><div class="brand">{{ brand }}</div><h1>Website Security Exposure Report</h1>
+<div>{{ org.name }} · {{ report.title }} · Generated {{ generated_at.strftime('%Y-%m-%d %H:%M') }} UTC{% if report.researcher_name %} · Prepared by {{ report.researcher_name }}{% endif %}</div></header>
+<main>
+<section class="disclaimer"><strong>Important.</strong> {{ disclaimer }}</section>
+<section><h2>1. Assessment overview</h2><p>{{ assessment.name if assessment else 'All recorded observations' }}. Domains in scope: {{ scope|length }}. Observations reported: {{ findings|length }}.</p></section>
+<section><h2>2. Organization information</h2><table>
+<tr><th>Organization</th><td>{{ org.name }}</td></tr><tr><th>Website</th><td>{{ org.website or '—' }}</td></tr>
+<tr><th>Industry</th><td>{{ org.industry or '—' }}</td></tr><tr><th>Country</th><td>{{ org.country or '—' }}</td></tr>
+<tr><th>Security contact</th><td>{% for c in contacts[:3] %}{{ c.value }}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</td></tr>
+<tr><th>Disclosure policy</th><td>{{ profile.vdp_url if profile and profile.vdp_url else '—' }}</td></tr></table></section>
+<section><h2>3. Authorized assessment scope</h2><table><tr><th>Domain</th><th>Basis</th><th>Reference</th><th>Valid</th><th>Methods</th></tr>
+{% for s in scope %}<tr><td>{{ s.domain }}{% if s.include_subdomains %} (+ subdomains){% endif %}</td><td>{{ s.basis|replace('_',' ') }}</td><td>{{ s.reference or '—' }}</td><td>{{ s.authorization_date }} – {{ s.expiration_date }}</td><td>{{ s.methods|join(', ') }}</td></tr>{% endfor %}</table></section>
+<section><h2>4. Assessment date</h2><p>{% if assessment and assessment.started_at and assessment.completed_at %}{{ assessment.started_at.strftime('%Y-%m-%d %H:%M') }} – {{ assessment.completed_at.strftime('%Y-%m-%d %H:%M') }} UTC{% else %}—{% endif %}</p></section>
+<section><h2>5. Methodology</h2><ul>{% for m in methodology %}<li>{{ m }}</li>{% endfor %}</ul></section>
+<section><h2>6. Executive summary</h2><p>{{ executive_summary }}</p></section>
+<section><h2>7. Findings summary</h2><table><tr><th>Severity</th><th>Count</th></tr>{% for k, v in by_sev.items() %}<tr><td><span class="sev" style="background:{{ sev_colors[k] }}">{{ k|capitalize }}</span></td><td>{{ v }}</td></tr>{% endfor %}</table>
+<h3>By classification</h3><table>{% for k, v in by_class.items() %}<tr><td>{{ class_label[k] }}</td><td>{{ v }}</td></tr>{% endfor %}</table></section>
+<section><h2>8. Individual findings</h2>{% for f in findings %}<div class="finding"><h3>8.{{ loop.index }} {{ f.title }}</h3>
+<div class="meta"><span class="sev" style="background:{{ sev_colors[f.severity.value] }}">{{ f.severity.value|upper }}</span> · Confidence {{ confidence_label(f.confidence) }} ({{ '%.2f'|format(f.confidence) }}) · {{ class_label[f.classification.value] }} · {{ domains[f.domain_id] }}</div>
+<p>{{ f.description }}</p><strong>Evidence (redacted)</strong><pre>{{ f.evidence }}</pre>
+<p><strong>Risk classification:</strong> {{ f.severity.value|capitalize }}, {{ class_label[f.classification.value]|lower }}</p>
+<p><strong>Business impact:</strong> {{ f.business_impact }}</p><p><strong>Recommended remediation:</strong> {{ f.remediation }}</p>
+{% if f.references %}<p class="meta"><strong>References:</strong> {% for r in f.references %}<a href="{{ r }}" rel="noopener noreferrer">{{ r }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}</div>
+{% else %}<p>No observations to report.</p>{% endfor %}</section>
+<section><h2>9. Evidence</h2><p>Evidence for each finding is shown above in redacted form. Full secret values are never retained.</p>
+{% for s in screenshots %}<p class="meta">Screenshot of {{ s.domain }} (browser inspection)</p>{% endfor %}</section>
+<section><h2>10–12. Risk classification, business impact and remediation</h2><p>Each finding lists its severity, confidence, classification, business impact and recommended remediation.
+Severity levels: <b>Critical</b> severe exposure requiring immediate professional review; <b>High</b> potentially serious exposure; <b>Medium</b> weakness that should be addressed; <b>Low</b> minor configuration issue; <b>Informational</b> observable information without demonstrated impact.</p></section>
+<section><h2>13. References</h2><ul>{% for r in findings|map(attribute='references')|sum(start=[])|unique|sort %}<li><a href="{{ r }}" rel="noopener noreferrer">{{ r }}</a></li>{% endfor %}</ul></section>
+<section><h2>14. Limitations</h2><ul>{% for x in limitations %}<li>{{ x }}</li>{% endfor %}</ul></section>
+<section><h2>15. Authorization details</h2><ul>{% for s in scope %}<li>{{ s.domain }}: {{ s.basis|replace('_',' ') }}, authorized by {{ s.authorized_by or '—' }}, reference {{ s.reference or '—' }}, valid {{ s.authorization_date }} to {{ s.expiration_date }}, status {{ s.status }}.</li>{% endfor %}</ul></section>
+<section class="disclaimer">{{ disclaimer }}</section>
+</main></body></html>

@@ -1,0 +1,4 @@
+Contact: mailto:security@secure.synthetic.test
+Expires: 2030-01-01T00:00:00Z
+Policy: https://secure.synthetic.test/vdp
+Preferred-Languages: en

@@ -1,0 +1,18 @@
+# DEVELOPMENT ONLY: adds the synthetic test websites and lets the scanner reach them.
+#   docker compose -f docker-compose.yml -f docker-compose.testsites.yml up -d --build
+services:
+  testsites:
+    build: {context: ./testsites}
+    networks:
+      egress:
+        aliases: [shop.synthetic.test, secure.synthetic.test]
+  worker:
+    environment:
+      ENVIRONMENT: development
+      SCANNER_PRIVATE_ALLOWLIST: shop.synthetic.test,secure.synthetic.test
+  backend:
+    environment:
+      ENVIRONMENT: development
+  beat:
+    environment:
+      ENVIRONMENT: development

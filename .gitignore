@@ -1,0 +1,9 @@
+.env
+backend/.env
+docker/extra-ca.crt
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.pytest_cache/
+frontend/next-env.d.ts

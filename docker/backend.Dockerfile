@@ -1,11 +1,11 @@
 # Backend API and Celery worker image.
 FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
-# Optional: trust an extra CA during build (e.g. a corporate TLS-inspecting proxy). Put it at docker/extra-ca.crt.
-COPY docker/extra-ca.crt* /usr/local/share/ca-certificates/
-RUN if [ -f /usr/local/share/ca-certificates/extra-ca.crt ]; then \
-      cat /usr/local/share/ca-certificates/extra-ca.crt >> /etc/ssl/certs/ca-certificates.crt; fi
-ENV PIP_CERT=/etc/ssl/certs/ca-certificates.crt REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+# Behind a corporate TLS-inspecting proxy at BUILD time? Put the proxy CA at docker/extra-ca.crt and
+# uncomment the next three lines so pip trusts it:
+#   COPY docker/extra-ca.crt /usr/local/share/ca-certificates/extra-ca.crt
+#   RUN cat /usr/local/share/ca-certificates/extra-ca.crt >> /etc/ssl/certs/ca-certificates.crt
+#   ENV PIP_CERT=/etc/ssl/certs/ca-certificates.crt REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
 RUN groupadd -r app && useradd -r -g app -d /app -s /usr/sbin/nologin app
 WORKDIR /app
 COPY backend/requirements.txt backend/requirements-browser.txt ./

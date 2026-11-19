@@ -1,7 +1,9 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
-COPY docker/extra-ca.crt* /tmp/
-ENV NODE_EXTRA_CA_CERTS=/tmp/extra-ca.crt
+# Behind a corporate TLS-inspecting proxy at BUILD time? Put the proxy CA at docker/extra-ca.crt and
+# uncomment the next two lines so npm trusts it:
+#   COPY docker/extra-ca.crt /tmp/extra-ca.crt
+#   ENV NODE_EXTRA_CA_CERTS=/tmp/extra-ca.crt
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
